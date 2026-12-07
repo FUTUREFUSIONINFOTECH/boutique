@@ -51,6 +51,12 @@ interface BoutiqueContextValue {
   resetTheme: () => void;
   toggleDarkMode: () => void;
   products: Product[];
+  categories: ProductCategoryRecord[];
+  addCategory: (
+    category: Omit<ProductCategoryRecord, 'id' | 'createdAt'>
+  ) => void;
+  updateCategory: (category: ProductCategoryRecord) => void;
+  deleteCategory: (categoryId: string) => void;
   supplierPurchases: SupplierPurchase[];
   recordSupplierPurchase: (purchase: Omit<SupplierPurchase, 'id' | 'productName' | 'sku' | 'variantLabel' | 'subtotal' | 'gstAmount' | 'totalAmount' | 'landedUnitCost' | 'received'>) => void;
   addProduct: (product: Product) => void;
