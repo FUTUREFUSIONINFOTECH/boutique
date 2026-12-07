@@ -11,14 +11,13 @@ const __dirname = path.dirname(__filename);
 
 export default defineConfig(() => {
   return {
-    // Replace boutique360 with your actual GitHub repository name
-    base: '/boutique360/',
+    // IMPORTANT: Actual GitHub repository name
+    base: '/boutique/',
 
     plugins: [
       react(),
       tailwindcss(),
 
-      // Preserve original image-copy functionality
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
