@@ -1,0 +1,6 @@
+{
+  "name": "Boutique",
+  "description": "Complete online and offline boutique retail management system with customer storefront, admin dashboard, offline-capable POS billing, invoicing, and live theme studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
