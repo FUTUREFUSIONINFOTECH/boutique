@@ -11,6 +11,9 @@ const __dirname = path.dirname(__filename);
 
 export default defineConfig(() => {
   return {
+    // GitHub Pages repository path
+    base: '/boutique/',
+
     plugins: [
       react(),
       tailwindcss(),
@@ -19,9 +22,7 @@ export default defineConfig(() => {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
 
-        closeBundle(error?: Error): void {
-          if (error) return;
-
+        closeBundle(): void {
           const distDir = path.resolve(__dirname, 'dist');
           const srcAssets = path.resolve(__dirname, 'src/assets');
           const distAssets = path.resolve(
