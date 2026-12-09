@@ -11,9 +11,6 @@ const __dirname = path.dirname(__filename);
 
 export default defineConfig(() => {
   return {
-    // IMPORTANT: Actual GitHub repository name
-    base: '/boutique/',
-
     plugins: [
       react(),
       tailwindcss(),
@@ -52,6 +49,9 @@ export default defineConfig(() => {
     },
 
     server: {
+      host: '0.0.0.0',
+      port: 3000,
+      allowedHosts: true as const,
       hmr: process.env.DISABLE_HMR !== 'true',
       watch:
         process.env.DISABLE_HMR === 'true' ? null : {},

@@ -10,6 +10,7 @@ import {
   INITIAL_STAFF,
   INITIAL_STOCK_MOVEMENTS,
   INITIAL_SYNC_LOGS,
+  resolveBoutiqueImageUrl,
   THEME_PRESETS,
 } from '../data/seedData';
 import {
@@ -181,9 +182,35 @@ export function BoutiqueProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemeConfig>(() =>
     loadStored('theme', DEFAULT_THEME)
   );
-  const [products, setProducts] = useState<Product[]>(() =>
-    loadStored('products', INITIAL_PRODUCTS)
-  );
+  const [products, setProducts] = useState<Product[]>(() => {
+    const stored = loadStored('products', INITIAL_PRODUCTS);
+    return stored.map((p) => {
+      const seedMatch = INITIAL_PRODUCTS.find((sp) => sp.id === p.id);
+      const resolved = resolveBoutiqueImageUrl(p.imageUrl);
+      const isExternalOrData = resolved.startsWith('http') || resolved.startsWith('data:');
+      const isFreshSeedAsset = INITIAL_PRODUCTS.some((sp) => sp.imageUrl === resolved);
+      const nextImg =
+        isExternalOrData || isFreshSeedAsset
+          ? resolved
+          : seedMatch?.imageUrl || resolved;
+      const nextAngles = (p.angles || []).map((a) => {
+        const angleResolved = resolveBoutiqueImageUrl(a.imageUrl);
+        const angleOk =
+          angleResolved.startsWith('http') ||
+          angleResolved.startsWith('data:') ||
+          INITIAL_PRODUCTS.some((sp) => sp.imageUrl === angleResolved);
+        return {
+          ...a,
+          imageUrl: angleOk ? angleResolved : nextImg,
+        };
+      });
+      return {
+        ...p,
+        imageUrl: nextImg,
+        angles: nextAngles.length ? nextAngles : seedMatch?.angles || [],
+      };
+    });
+  });
   const [categories, setCategories] = useState<ProductCategoryRecord[]>(() =>
     loadStored('categories', [
       { id: 'cat-silk-sarees', name: 'Silk Sarees', subcategories: ['Kanchipuram', 'Banarasi', 'Cotton', 'Organza'], active: true, createdAt: new Date().toISOString() },
@@ -196,7 +223,12 @@ export function BoutiqueProvider({ children }: { children: React.ReactNode }) {
   const [supplierPurchases, setSupplierPurchases] = useState<SupplierPurchase[]>(() =>
     loadStored('supplierPurchases', [])
   );
-  const [cart, setCart] = useState<CartItem[]>(() => loadStored('cart', []));
+  const [cart, setCart] = useState<CartItem[]>(() =>
+    loadStored<CartItem[]>('cart', []).map((item) => ({
+      ...item,
+      imageUrl: resolveBoutiqueImageUrl(item.imageUrl),
+    }))
+  );
   const [customers, setCustomers] = useState<Customer[]>(() =>
     loadStored('customers', INITIAL_CUSTOMERS)
   );

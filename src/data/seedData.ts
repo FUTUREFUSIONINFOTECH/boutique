@@ -32,6 +32,28 @@ export const BOUTIQUE_IMAGES = {
   pearlPotli: pearlPotliImage,
 };
 
+const IMAGE_MATCHERS: Array<[string, string]> = [
+  ['hero_boutique_atelier', heroAtelierImage],
+  ['product_rose_banarasi_saree', roseBanarasiImage],
+  ['product_ivory_anarkali', ivoryAnarkaliImage],
+  ['product_blush_lehenga', blushLehengaImage],
+  ['product_berry_kurta_set', berryKurtaImage],
+  ['product_pearl_potli_clutch', pearlPotliImage],
+];
+
+export function resolveBoutiqueImageUrl(src?: string): string {
+  if (!src) return '';
+  for (const [token, assetUrl] of IMAGE_MATCHERS) {
+    if (src.includes(token)) {
+      return assetUrl;
+    }
+  }
+  if (src.startsWith('/boutique/')) {
+    return src.replace(/^\/boutique/, '');
+  }
+  return src;
+}
+
 export const ORDER_STATUS_FLOW: OrderStatus[] = [
   'Pending',
   'Confirmed',

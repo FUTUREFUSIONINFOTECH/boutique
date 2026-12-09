@@ -1,4 +1,4 @@
-export type AppModule = 'customer' | 'admin' | 'pos' | 'superadmin';
+export type AppModule = 'website' | 'customer' | 'admin' | 'pos' | 'superadmin';
 
 export type OrderStatus =
   | 'Pending'

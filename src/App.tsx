@@ -4,18 +4,20 @@
  */
 
 import React, { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, ShoppingBag, X } from 'lucide-react';
 import { AdminView } from './components/AdminView';
 import { CustomerMobileApp } from './components/CustomerMobileApp';
 import { AndroidPhoneFrame, DesktopMonitorFrame } from './components/DeviceFrames';
 import { InvoiceModal } from './components/InvoiceModal';
 import { PosBillingView } from './components/PosBillingView';
 import { StaffLoginGate } from './components/StaffLoginGate';
+import { StorefrontView } from './components/StorefrontView';
 import { SuperAdminView } from './components/SuperAdminView';
 import { BoutiqueProvider, useBoutique } from './context/BoutiqueContext';
 import { AppModule } from './types/boutique';
 
 const NAV_LINKS: Array<{ id: AppModule; label: string }> = [
+  { id: 'website', label: 'Customer Website' },
   { id: 'customer', label: 'Customer App' },
   { id: 'admin', label: 'Store Admin' },
   { id: 'pos', label: 'POS Billing' },
@@ -25,6 +27,7 @@ const NAV_LINKS: Array<{ id: AppModule; label: string }> = [
 function BoutiqueShell() {
   const {
     boutiqueInfo,
+    cart,
     loggedInStaff,
     posShift,
     isOffline,
@@ -33,36 +36,40 @@ function BoutiqueShell() {
     setInvoiceOrder,
     toasts,
   } = useBoutique();
-  const [activeModule, setActiveModule] = useState<AppModule>('customer');
+  const [activeModule, setActiveModule] = useState<AppModule>('website');
+  const [cartOpen, setCartOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const pendingSync = offlineQueue.filter((q) => q.syncStatus !== 'synced').length;
+  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const primaryAction =
-    activeModule === 'customer'
-      ? { label: 'Store Admin', target: 'admin' as AppModule }
-      : activeModule === 'admin'
-        ? { label: 'Open POS', target: 'pos' as AppModule }
-        : { label: 'Customer App', target: 'customer' as AppModule };
+    activeModule === 'website'
+      ? { label: 'Customer App', target: 'customer' as AppModule }
+      : activeModule === 'customer'
+        ? { label: 'Store Admin', target: 'admin' as AppModule }
+        : activeModule === 'admin'
+          ? { label: 'Open POS', target: 'pos' as AppModule }
+          : { label: 'Customer Website', target: 'website' as AppModule };
 
   return (
     <div className="min-h-screen b360-surface-strong b360-ink flex flex-col">
       {/* Strict 3-Zone Top Bar Contract */}
       <header className="sticky top-0 z-40 h-14 border-b b360-border b360-bg/95 backdrop-blur-xs">
-        <div className="max-w-[1400px] mx-auto h-full px-5 lg:px-8 flex items-center justify-between gap-8">
+        <div className="max-w-[1400px] mx-auto h-full px-5 lg:px-8 flex items-center justify-between gap-6">
           {/* Zone 1: Single text element wordmark */}
           <button
             type="button"
-            onClick={() => setActiveModule('customer')}
+            onClick={() => setActiveModule('website')}
             className="font-display text-lg font-semibold tracking-tight b360-ink whitespace-nowrap shrink-0 cursor-pointer"
           >
             {boutiqueInfo.name}
           </button>
 
-          {/* Zone 2: 4 clean single-line navigation links */}
+          {/* Zone 2: clean single-line navigation links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-7 text-sm font-medium"
+            className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium"
           >
             {NAV_LINKS.map((link) => {
               const active = activeModule === link.id;
@@ -131,6 +138,25 @@ function BoutiqueShell() {
 
       {/* Framed Device Workspaces */}
       <main className="flex-1 flex flex-col justify-center">
+        {activeModule === 'website' && (
+          <DesktopMonitorFrame
+            title="Customer Website — Responsive Web"
+            url="https://www.Boutique.in"
+            rightMeta={
+              <button
+                type="button"
+                onClick={() => setCartOpen(true)}
+                className="inline-flex items-center gap-1.5 text-zinc-300 hover:text-white cursor-pointer"
+              >
+                <ShoppingBag className="w-3 h-3" />
+                <span>Bag ({cartCount})</span>
+              </button>
+            }
+          >
+            <StorefrontView cartOpen={cartOpen} setCartOpen={setCartOpen} />
+          </DesktopMonitorFrame>
+        )}
+
         {activeModule === 'customer' && (
           <AndroidPhoneFrame caption="Android Customer App · Orders sync live to Store Admin & Super Admin">
             <CustomerMobileApp />
